@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up devenv
-        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
         with:
           cachix-cache: rust-projects
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -55,7 +55,7 @@ jobs:
         run: cargo run --locked -p xtask -- demo build --out target/demo
 
       - name: Upload the Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: target/demo
 
