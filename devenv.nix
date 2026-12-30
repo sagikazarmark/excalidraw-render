@@ -41,7 +41,31 @@ let
   # The WASM test runner must match the wasm-bindgen crate exactly.
   lock = builtins.fromTOML (builtins.readFile ./Cargo.lock);
   wasmBindgen = lib.findFirst (p: p.name == "wasm-bindgen") null lock.package;
-  wasm-bindgen-cli = multiverse.wasm-bindgen-cli.${wasmBindgen.version};
+  # Multiverse does not yet carry 0.2.131. Use the upstream release on the
+  # same four hosts as PDFium until the matching package is available.
+  wasm-bindgen-cli = multiverse.wasm-bindgen-cli.${wasmBindgen.version} or (
+    let
+      inherit (wasmBindgen) version;
+      host = pkgs.stdenv.hostPlatform;
+      target = "${host.parsed.cpu.name}-${if host.isLinux then "unknown-linux-musl" else "apple-darwin"}";
+      hashes = {
+        x86_64-linux = "sha256-xvng/zTw4cIu5QWVrRNmifijpZYj+MGTkyhI4y03MbM=";
+        aarch64-linux = "sha256-nW2tPU7DXSysUStzyJXotKg7dAAfdtSxQlPKjTnA5zs=";
+        x86_64-darwin = "sha256-AEOHslJRpNsssAmwgKuMqtafoH18awV4X/CcljlcM2c=";
+        aarch64-darwin = "sha256-3zASJNQsuwMxXJhMZQGOAaBs8QBqAAT7xmewnkScSEQ=";
+      };
+      cli = pkgs.fetchzip {
+        url = "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${version}/wasm-bindgen-${version}-${target}.tar.gz";
+        hash = hashes.${host.system};
+      };
+    in
+    assert version == "0.2.131";
+    pkgs.runCommand "wasm-bindgen-cli-${version}" { } ''
+      mkdir -p "$out/bin"
+      ln -s ${cli}/wasm* "$out/bin/"
+    ''
+  );
+  dist = (builtins.fromTOML (builtins.readFile ./dist-workspace.toml)).dist;
 
   # One pin for devenv and rustup: dist's release workflow builds with rustup.
   toolchain = (builtins.fromTOML (builtins.readFile ./rust-toolchain.toml)).toolchain;
@@ -153,7 +177,7 @@ in
     maintainer.module = {
       packages = with pkgs; [
         cargo-audit
-        cargo-dist
+        multiverse.cargo-dist.${dist.cargo-dist-version}
         cargo-release
         cargo-watch
         wasm-pack

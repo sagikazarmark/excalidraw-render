@@ -41,6 +41,34 @@ pub(super) const LINEAR_TO_SRGB: [u8; 256] = [
     255, 255,
 ];
 
+/// Revision 1's sRGB output matrix (BT.709 primaries adapted to xy D50).
+/// moxcms now uses the rounded ICC PCS illuminant instead; the difference
+/// crosses quantization boundaries on embedded matrix profiles.
+pub(super) fn output_srgb() -> ColorProfile {
+    let mut profile = ColorProfile::new_srgb();
+    profile.red_colorant = Xyzd::new(0.4358437020317384, 0.22237346998171753, 0.01392884984376424);
+    profile.green_colorant = Xyzd::new(0.3853088106132035, 0.7170281521655508, 0.09715675318321043);
+    profile.blue_colorant = Xyzd::new(
+        0.14305951977573775,
+        0.060598377591300316,
+        0.7141027109713133,
+    );
+    profile
+}
+
+// Revision 1 truncates the sRGB transfer to 16 bits before rounding to 8.
+// moxcms now rounds its gamma tables, so ask it for linear samples and
+// keep the output quantization explicit. Alpha bypasses the transfer.
+static SRGB_FROM_LINEAR: std::sync::LazyLock<Vec<u8>> = std::sync::LazyLock::new(|| {
+    (0..=u16::MAX)
+        .map(|v| {
+            let gamma = TransferCharacteristics::Srgb.gamma(f64::from(v) / 65535.0);
+            let encoded = (gamma * 65535.0) as f32 as u16;
+            ((u32::from(encoded) * 255 + 32767) / 65535) as u8
+        })
+        .collect()
+});
+
 pub(super) fn normalize_rgba(
     rgba: &mut [u8],
     color_normalization: ColorNormalization,
@@ -70,7 +98,10 @@ pub(super) fn normalize_rgba(
             Ok(())
         }
         ColorNormalization::Profile(profile) => {
-            let srgb = ColorProfile::new_srgb();
+            let mut srgb = output_srgb();
+            if let Some(cicp) = &mut srgb.cicp {
+                cicp.transfer_characteristics = TransferCharacteristics::Linear;
+            }
             let gray = profile.color_space == DataColorSpace::Gray;
             let transform = cms_operation(CmsSite::Construct, || {
                 profile.create_transform_16bit(
@@ -113,8 +144,16 @@ pub(super) fn normalize_rgba(
                 cms_operation(CmsSite::Execute, || {
                     transform.transform(&source[..source_len], &mut output[..block.len()])
                 })?;
-                for (target, value) in block.iter_mut().zip(output.iter()) {
-                    *target = ((u32::from(*value) * 255 + 32767) / 65535) as u8;
+                let gamma = &*SRGB_FROM_LINEAR;
+                for (pixel, values) in block
+                    .as_chunks_mut::<4>()
+                    .0
+                    .iter_mut()
+                    .zip(output.as_chunks::<4>().0)
+                {
+                    for c in 0..3 {
+                        pixel[c] = gamma[usize::from(values[c])];
+                    }
                 }
             }
             Ok(())

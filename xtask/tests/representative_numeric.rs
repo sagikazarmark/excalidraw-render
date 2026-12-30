@@ -148,7 +148,15 @@ fn assert_census(manifest: &str, live: usize, expected_fonts: &str) {
     } else {
         format!("{{\n      \"text\": {live}\n    }}")
     };
-    assert_eq!(field(manifest, &["census"]), format!(
+    // Deserialize only this field: other fields can contain keys that
+    // serde_json disallows inside RawValue.
+    #[derive(serde::Deserialize)]
+    struct Manifest<'a> {
+        #[serde(borrow)]
+        census: &'a RawValue,
+    }
+    let manifest: Manifest = serde_json::from_str(manifest).unwrap();
+    assert_eq!(manifest.census.get(), format!(
         "{{\n    \"assets\": 0,\n    \"bound_arrows\": 0,\n    \"bound_text\": 0,\n    \"element_types\": {kinds},\n    \"font_families\": {fonts},\n    \"live_elements\": {live}\n  }}"
     ));
 }
@@ -205,7 +213,8 @@ fn serde_private_sentinels_remain_literal_user_objects() {
         (r#"{"$serde_json::private::Number":"123","$serde_json::private::RawValue":"456"}"#, "{\n      \"$serde_json::private::Number\": \"123\",\n      \"$serde_json::private::RawValue\": \"456\"\n    }"),
     ] {
         let manifest = Fixture::new("", metadata).prepare();
-        assert_eq!(field(&manifest, &["source", "numeric"]), expected);
+        // RawValue itself rejects a nested object starting with its private key.
+        assert!(manifest.contains(&format!("\"numeric\": {expected}")), "{manifest}");
         assert_census(&manifest, 0, "");
     }
 }

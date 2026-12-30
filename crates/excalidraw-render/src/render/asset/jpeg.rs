@@ -3,7 +3,7 @@
 //! EXIF-orientation reads, and the strict `zune-jpeg` decode with ICC or
 //! linear color normalization applied in the decoder's color space.
 
-use moxcms::{ColorProfile, DataColorSpace, Layout, TransformOptions};
+use moxcms::{DataColorSpace, Layout, TransformOptions};
 use std::sync::Arc;
 use zune_jpeg::zune_core::bytestream::ZCursor;
 use zune_jpeg::zune_core::colorspace::ColorSpace;
@@ -643,7 +643,7 @@ pub(super) fn decode_static_jpeg(
             }
         }
     } else if let ColorNormalization::Profile(profile) = color_normalization {
-        let srgb = ColorProfile::new_srgb();
+        let srgb = super::color::output_srgb();
         let (source_layout, source_is_gray) = match profile.color_space {
             DataColorSpace::Rgb => (Layout::Rgb, false),
             DataColorSpace::Gray => (Layout::Gray, true),

@@ -15,7 +15,7 @@ const MAX_SOURCE_WOFF2_BYTES: usize = 100_000;
 const MAX_DECODED_SFNT_BYTES: usize = 10_000_000;
 const MAX_DERIVED_WOFF2_BYTES: usize = 1_000_000;
 const REGRESSION_SCHEMA: &str = "excalidraw-render/svg-font-subset-fuzz-regressions/v1";
-const PROFILE_SHA256: &str = "0b6ec496a92a1aa2d0fdcca9ab0ca57c7ff5f18300473da8e46755d67572fca4";
+const PROFILE_SHA256: &str = "998e683e546fcbd957d035ea5143b00d428e415dba3b418837793432fdba7bec";
 const REQUIRED_RISKS: [Risk; 7] = [
     Risk::MalformedSourceWoff2,
     Risk::MalformedGeneratedSfnt,

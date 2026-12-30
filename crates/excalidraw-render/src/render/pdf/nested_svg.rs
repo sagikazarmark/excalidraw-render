@@ -22,7 +22,6 @@ use super::{
 struct FilterOccurrence {
     filter_id: String,
     usage_id: String,
-    marker: String,
     bounds: (f64, f64, f64, f64),
     input_bounds: (f64, f64, f64, f64),
     parent_transform: Matrix,
@@ -85,26 +84,36 @@ pub(super) fn collect_raster_closures(
         occurrence_closures.resize(occurrences.len(), None);
         let mut matched_occurrences = BTreeMap::<String, usize>::new();
         for (occurrence_index, occurrence) in occurrences.iter().enumerate() {
-            let exact_usage = asset.svg_effects.iter().find(|effect| {
-                !occurrence.usage_id.is_empty()
-                    && effect.usage_id == prepared.original_usage(&occurrence.usage_id)
-            });
+            let usage = prepared.original_usage(&occurrence.usage_id);
+            // usvg resolves primitive results to node indices, so match the
+            // labelled usage first, then occurrences of the same filter.
             let candidates = asset
                 .svg_effects
                 .iter()
-                .filter(|effect| {
-                    effect.marker == occurrence.marker || effect.filter_id == occurrence.filter_id
-                })
+                .filter(|effect| !usage.is_empty() && effect.usage_id == usage)
                 .collect::<Vec<_>>();
-            let key = if occurrence.marker.is_empty() {
-                occurrence.filter_id.clone()
+            let (key, candidates) = if candidates.is_empty() {
+                (
+                    occurrence.filter_id.as_str(),
+                    asset
+                        .svg_effects
+                        .iter()
+                        .filter(|effect| effect.filter_id == occurrence.filter_id)
+                        .collect::<Vec<_>>(),
+                )
             } else {
-                occurrence.marker.clone()
+                (usage, candidates)
             };
-            let matched = matched_occurrences.entry(key).or_default();
-            let effect = exact_usage.or_else(|| {
-                (!candidates.is_empty()).then(|| candidates[*matched % candidates.len()])
-            });
+            let matched = matched_occurrences.entry(key.to_owned()).or_default();
+            let effect = (!candidates.is_empty())
+                .then(|| candidates[*matched % candidates.len()])
+                // A <use> expansion loses its source ID and usvg gives each
+                // objectBoundingBox filter instance a fresh ID. A single
+                // source effect is still unambiguous across those instances.
+                .or_else(|| match asset.svg_effects.as_slice() {
+                    [only] => Some(only),
+                    _ => None,
+                });
             *matched = matched.saturating_add(1);
             let Some(effect) = effect else {
                 return Err(FormatEncodeError::Encoding(
@@ -279,10 +288,13 @@ fn collect_filter_occurrences(
     let mut child_parent = parent;
     if !group.filters().is_empty()
         && group.has_children()
-        && group.bounding_box().width() > 0.0
-        && group.bounding_box().height() > 0.0
+        && group
+            .bounding_box()
+            .is_some_and(|b| b.width() > 0.0 && b.height() > 0.0)
     {
-        let rect = group.abs_layer_bounding_box();
+        let Some(rect) = group.abs_layer_bounding_box() else {
+            return parent;
+        };
         let input_bounds = space.bounds((
             f64::from(rect.x()),
             f64::from(rect.y()),
@@ -303,11 +315,6 @@ fn collect_filter_occurrences(
             occurrences.push(FilterOccurrence {
                 filter_id: filter.id().to_owned(),
                 usage_id: group.id().to_owned(),
-                marker: filter
-                    .primitives()
-                    .first()
-                    .map(|primitive| primitive.result().to_owned())
-                    .unwrap_or_default(),
                 bounds,
                 input_bounds,
                 parent_transform: space
@@ -338,7 +345,9 @@ fn collect_filter_occurrences(
                 .chain(path.stroke().map(|p| p.paint()))
             {
                 if let usvg::Paint::Pattern(pattern) = paint {
-                    let b = path.abs_stroke_bounding_box();
+                    let Some(b) = path.abs_stroke_bounding_box() else {
+                        continue;
+                    };
                     let mut consumer = space.bounds((
                         f64::from(b.x()),
                         f64::from(b.y()),
@@ -397,10 +406,10 @@ fn collect_filter_occurrences(
         mask = current.mask();
     }
     for filter in group.filters() {
-        for primitive in filter.primitives() {
-            if let usvg::filter::Kind::Image(image) = primitive.kind() {
+        for node in filter.nodes() {
+            if let usvg::filtra_types::Primitive::Image(image) = &node.primitive {
                 collect_filter_occurrences(
-                    image.root(),
+                    image,
                     child_parent,
                     ancestor_clip,
                     resource_space,

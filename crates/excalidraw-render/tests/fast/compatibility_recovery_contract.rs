@@ -338,7 +338,9 @@ fn malformed_transform_opacity_and_clip_match_authored_geometry() {
       <path d="M0 0 L40 10 M40 0 L0 10" fill="none" stroke="#868e96" stroke-width="2"/>
       </g></g></g></svg>"##;
     let rasterize = |svg: &str| {
-        let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).unwrap();
+        let tree =
+            usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
+                .unwrap();
         let mut pixels = tiny_skia::Pixmap::new(80, 60).unwrap();
         resvg::render(
             &tree,

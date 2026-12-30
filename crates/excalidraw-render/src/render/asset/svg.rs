@@ -49,7 +49,6 @@ pub(crate) struct Effect {
     pub(crate) node_ordinal: u64,
     pub(crate) filter_id: String,
     pub(crate) usage_id: String,
-    pub(crate) marker: String,
     pub(crate) causes: Vec<EffectCause>,
     pub(crate) unisolatable: bool,
 }
@@ -320,10 +319,8 @@ fn sanitize_at(
         return Err(ResolveError::SvgDecodeFailed.into());
     }
     drop(output);
-    let options = viewer_options()?;
     super::svg_coordinates::source(&serialized, limits.max_coordinate_magnitude())?;
-    let tree =
-        usvg::Tree::from_str(&serialized, &options).map_err(|_| ResolveError::SvgDecodeFailed)?;
+    let tree = viewer_tree(serialized.as_bytes())?;
     super::svg_coordinates::tree(&tree, limits.max_coordinate_magnitude())?;
     let size = tree.size().to_int_size();
     let width = size.width();
@@ -940,11 +937,6 @@ fn serialize_node(
         && node.attribute("id").is_none()
     {
         output.push_str(" id=\"__excalidraw_effect_");
-        output.push_str(&ordinal.to_string());
-        output.push('"');
-    }
-    if format == OutputFormat::Pdf && name.starts_with("fe") && node.attribute("result").is_none() {
-        output.push_str(" result=\"__excalidraw_filter_result_");
         output.push_str(&ordinal.to_string());
         output.push('"');
     }
@@ -1967,23 +1959,17 @@ fn unsafe_attribute(element_name: &str, name: &str, namespace: Option<&str>, val
         || contains_nonlocal_url(&lowercase)
 }
 
-/// Whether usvg's `convert_convolve_matrix` (unchanged from 0.48 to 0.49)
-/// would multiply this `order` past `u32`, which panics where overflow checks
-/// are on (and wraps into a kernel resvg indexes out of bounds where they are
-/// off). It reads the
-/// value as usvg does: two numbers, each truncated to `i32`, the second
-/// defaulting to the first, either one non-positive leaving the 3x3 default.
+/// Reject a kernel whose cell count would overflow `u32` before handing
+/// the filter to usvg. The second dimension defaults to the first; either
+/// dimension below one leaves the 3x3 default.
 /// No kernel matrix an asset could carry has that many cells, so dropping
 /// such an `order` changes no kernel that could have been drawn.
 fn convolve_order_overflows(value: &str) -> bool {
     let mut numbers = svgtypes::NumberListParser::from(value);
     // `as` saturates, like usvg's own conversion.
-    let x = numbers.next().and_then(Result::ok).map_or(3, |n| n as i32);
-    let y = numbers.next().and_then(Result::ok).map_or(x, |n| n as i32);
-    match (u32::try_from(x), u32::try_from(y)) {
-        (Ok(x), Ok(y)) if x > 0 && y > 0 => x.checked_mul(y).is_none(),
-        _ => false,
-    }
+    let x = numbers.next().and_then(Result::ok).map_or(3, |n| n as u32);
+    let y = numbers.next().and_then(Result::ok).map_or(x, |n| n as u32);
+    x.checked_mul(y).is_none()
 }
 
 fn discover_effects(
@@ -2087,15 +2073,6 @@ fn discover_effects(
                 .attribute("id")
                 .map(str::to_owned)
                 .unwrap_or_else(|| format!("__excalidraw_effect_{node_ordinal}")),
-            marker: primitives[0]
-                .attribute("result")
-                .map(str::to_owned)
-                .unwrap_or_else(|| {
-                    format!(
-                        "__excalidraw_filter_result_{}",
-                        source_node_ordinal(document, source_nodes, primitives[0])
-                    )
-                }),
             causes,
             unisolatable,
         });
@@ -2382,14 +2359,14 @@ fn escape_attribute(output: &mut String, value: &str) {
     }
 }
 
-pub(super) fn viewer_options() -> Result<usvg::Options<'static>, ResolveError> {
+pub(super) fn viewer_tree(bytes: &[u8]) -> Result<usvg::Tree, ResolveError> {
     use crate::fonts::{excalifont_latin, FamilyId};
     let latin = excalifont_latin().ok_or(ResolveError::SvgDecodeFailed)?;
     let excalifont =
         crate::fonts::load_sfnt(latin.id()).map_err(|_| ResolveError::SvgDecodeFailed)?;
     let liberation_sans = crate::fonts::load_sfnt(FamilyId::Liberation.faces()[0].id())
         .map_err(|_| ResolveError::SvgDecodeFailed)?;
-    let mut options = usvg::Options {
+    let options = usvg::Options {
         resources_dir: None,
         font_family: "Liberation Sans".to_owned(),
         ..usvg::Options::default()
@@ -2402,18 +2379,22 @@ pub(super) fn viewer_options() -> Result<usvg::Options<'static>, ResolveError> {
     fontdb.set_cursive_family("Liberation Sans");
     fontdb.set_fantasy_family("Liberation Sans");
     fontdb.set_monospace_family("Liberation Sans");
-    options.fontdb = Arc::new(fontdb);
-    options.image_href_resolver = usvg::ImageHrefResolver {
-        resolve_data: Box::new(|media_type, bytes, options| match media_type {
+    let font = usvg::FontdbResolver::new(move || fontdb);
+    let image_href = usvg::ImageHrefResolver {
+        resolve_data: Box::new(|media_type, bytes, options, resolvers| match media_type {
             "image/png" => Some(usvg::ImageKind::PNG(bytes)),
-            "image/svg+xml" => usvg::Tree::from_data(&bytes, options)
+            "image/svg+xml" => usvg::Tree::from_data(&bytes, options, resolvers)
                 .ok()
                 .map(usvg::ImageKind::SVG),
             _ => None,
         }),
-        resolve_string: Box::new(|_, _| None),
+        resolve_string: Box::new(|_, _, _| None),
     };
-    Ok(options)
+    let resolvers = usvg::Resolvers {
+        font: &font,
+        image_href,
+    };
+    usvg::Tree::from_data(bytes, &options, &resolvers).map_err(|_| ResolveError::SvgDecodeFailed)
 }
 
 #[cfg(test)]
@@ -3001,10 +2982,7 @@ mod tests {
             .expect("the SVG sanitizes for PDF");
         let text = sanitized_text(&pdf);
         assert!(text.contains(r#"id="__excalidraw_effect_"#), "{text}");
-        assert!(
-            text.contains(r#"result="__excalidraw_filter_result_"#),
-            "{text}"
-        );
+        assert!(text.contains(&format!("id=\"{}\"", pdf.effects[0].usage_id)));
         let svg = sanitize_default(nested);
         assert!(!sanitized_text(&svg).contains("__excalidraw_"));
     }

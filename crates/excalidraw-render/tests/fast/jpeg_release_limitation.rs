@@ -1,6 +1,5 @@
-//! Public-API characterization of the known strict-entropy defect (#193): a
-//! truncated scan is decoded as if it were intact. This holds the defect, not
-//! correct decoding of a malformed image.
+//! A truncated JPEG scan (#193) is rejected during pixel decoding. SVG
+//! passthrough still retains the source without decoding its entropy.
 use base64::Engine as _;
 use excalidraw_render::{OutputFormat, RenderRequest, Renderer, SceneDocument};
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
@@ -21,7 +20,7 @@ fn scene(jpeg: &[u8]) -> SceneDocument {
 }
 
 #[test]
-fn issue_193_truncated_scan_is_still_accepted_without_decode_failure() {
+fn issue_193_truncated_scan_recovers_when_decoded_but_passes_through_svg() {
     let mut jpeg = Vec::new();
     let mut encoder = Encoder::new(&mut jpeg, 100);
     encoder.set_sampling_factor(SamplingFactor::F_4_2);
@@ -47,8 +46,7 @@ fn issue_193_truncated_scan_is_still_accepted_without_decode_failure() {
     for format in [OutputFormat::Svg, OutputFormat::Png, OutputFormat::Pdf] {
         let request = RenderRequest::builder(format).build().unwrap();
         let expected = renderer.render(&valid, &request).unwrap();
-        // The truncated scan renders, with no diagnostic, something other than
-        // the intact image; a fix that reports or refuses it is a moved pin.
+        assert!(expected.report().diagnostics().is_empty());
         let observe = || match renderer.render(&malformed, &request) {
             Ok(actual) => Ok((
                 actual
@@ -66,7 +64,11 @@ fn issue_193_truncated_scan_is_still_accepted_without_decode_failure() {
         let summary = first
             .as_ref()
             .map(|(codes, intact, _)| (codes.clone(), *intact));
-        known_defect("#193", &format!("{format:?}"), summary, Ok((vec![], false)));
+        if format == OutputFormat::Svg {
+            known_defect("#193", "SVG passthrough", summary, Ok((vec![], false)));
+        } else {
+            assert_eq!(summary, Ok((vec!["image.decode-failed".to_owned()], false)));
+        }
         assert_eq!(first, observe(), "{format:?} is deterministic");
     }
 }

@@ -970,8 +970,7 @@ fn root_svg_recovery(
         total_work_units: bytes.len() as u64,
     })
     .map_err(ResolutionFailure::Transaction)?;
-    let tree = usvg::Tree::from_data(&bytes, &svg::viewer_options()?)
-        .map_err(|_| ResolveError::SvgDecodeFailed)?;
+    let tree = svg::viewer_tree(&bytes)?;
     transact(IntrinsicTransaction::ReleaseTemporary {
         event: "nested_recovery_viewer",
         identity,

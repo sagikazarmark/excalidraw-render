@@ -280,7 +280,10 @@ fn group(
                 node.bounding_box(),
                 node.abs_bounding_box(),
                 node.stroke_bounding_box(),
-            ] {
+            ]
+            .into_iter()
+            .flatten()
+            {
                 range
                     .rect(
                         f64::from(bounds.x()),
@@ -290,21 +293,22 @@ fn group(
                     )
                     .map_err(failure)?;
             }
-            let bounds = node.bounding_box();
-            for (x, y) in [
-                (bounds.left(), bounds.top()),
-                (bounds.right(), bounds.top()),
-                (bounds.right(), bounds.bottom()),
-                (bounds.left(), bounds.bottom()),
-            ] {
-                let x = f64::from(x);
-                let y = f64::from(y);
-                range
-                    .values([
-                        f64::from(t.sx) * x + f64::from(t.kx) * y + f64::from(t.tx),
-                        f64::from(t.ky) * x + f64::from(t.sy) * y + f64::from(t.ty),
-                    ])
-                    .map_err(failure)?;
+            if let Some(bounds) = node.bounding_box() {
+                for (x, y) in [
+                    (bounds.left(), bounds.top()),
+                    (bounds.right(), bounds.top()),
+                    (bounds.right(), bounds.bottom()),
+                    (bounds.left(), bounds.bottom()),
+                ] {
+                    let x = f64::from(x);
+                    let y = f64::from(y);
+                    range
+                        .values([
+                            f64::from(t.sx) * x + f64::from(t.kx) * y + f64::from(t.tx),
+                            f64::from(t.ky) * x + f64::from(t.sy) * y + f64::from(t.ty),
+                        ])
+                        .map_err(failure)?;
+                }
             }
             if let usvg::Node::Path(path) = node {
                 for paint in path
@@ -344,23 +348,22 @@ fn group(
                             f64::from(rect.height()),
                         )
                         .map_err(failure)?;
-                    for primitive in filter.primitives() {
-                        let rect = primitive.rect();
-                        let (dx, dy) = match primitive.kind() {
-                            usvg::filter::Kind::Offset(offset) => {
-                                (f64::from(offset.dx()), f64::from(offset.dy()))
+                    for (node, rect) in filter.nodes().iter().zip(filter.subregions()) {
+                        let (dx, dy) = match &node.primitive {
+                            usvg::filtra_types::Primitive::Offset(offset) => {
+                                (f64::from(offset.dx), f64::from(offset.dy))
                             }
-                            usvg::filter::Kind::DropShadow(shadow) => {
-                                (f64::from(shadow.dx()), f64::from(shadow.dy()))
+                            usvg::filtra_types::Primitive::DropShadow(shadow) => {
+                                (f64::from(shadow.dx), f64::from(shadow.dy))
                             }
                             _ => (0.0, 0.0),
                         };
                         range.values([dx, dy]).map_err(failure)?;
                         let (x, y, w, h) = (
-                            f64::from(rect.x()) + dx,
-                            f64::from(rect.y()) + dy,
-                            f64::from(rect.width()),
-                            f64::from(rect.height()),
+                            f64::from(rect.x) + dx,
+                            f64::from(rect.y) + dy,
+                            f64::from(rect.width),
+                            f64::from(rect.height),
                         );
                         range.rect(x, y, w, h).map_err(failure)?;
                         for (x, y) in [(x, y), (x + w, y), (x + w, y + h), (x, y + h)] {

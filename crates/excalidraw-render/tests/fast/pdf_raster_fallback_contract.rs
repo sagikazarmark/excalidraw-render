@@ -157,7 +157,8 @@ fn isolated_pixels_match_region(pdf: &[u8], svg: &str, region: [usize; 4]) {
     }
     // The authored SVG, directly rasterized over transparent pixels, is the
     // appearance oracle; no PDF plan or production diagnostic builds it.
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).unwrap();
+    let tree =
+        usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default()).unwrap();
     let mut expected = tiny_skia::Pixmap::new(20, 10).unwrap();
     resvg::render(
         &tree,
@@ -1031,7 +1032,12 @@ fn rotated_closure_uses_the_final_device_grid() {
     let rotated = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="20"><g transform="matrix(0 1 -1 0 10 0)">{svg}</g></svg>"#
     );
-    let tree = usvg::Tree::from_str(&rotated, &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_str(
+        &rotated,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .unwrap();
     let mut expected = tiny_skia::Pixmap::new(10, 20).unwrap();
     resvg::render(
         &tree,

@@ -1,53 +1,68 @@
 //! Strict JSON ingestion and Python-compatible tool-owned JSON. Source scene
 //! bytes are always retained directly, including number and escape spelling.
 use super::*;
-use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::{value::RawValue, Number};
+use serde::de::IgnoredAny;
+use serde_json::Number;
 use std::cmp::Ordering;
-use std::fmt;
 use std::str::FromStr;
 
-// Never deserialize an input object as Number/Value: arbitrary_precision's
-// private Number sentinel is a legal user key, not a trusted numeric wrapper.
-struct Container(usize);
-impl<'de> Visitor<'de> for Container {
-    type Value = Value;
-    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("JSON with unique members and finite numbers")
-    }
-    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Value, A::Error> {
-        let mut values = Vec::new();
-        while let Some(raw) = seq.next_element::<&RawValue>()? {
-            values.push(decode_raw(raw, self.0 + 1).map_err(de::Error::custom)?);
-        }
-        Ok(Value::Array(values))
-    }
-    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Value, A::Error> {
-        let mut values = serde_json::Map::new();
-        while let Some((key, raw)) = map.next_entry::<String, &RawValue>()? {
-            if values.contains_key(&key) {
-                return Err(de::Error::custom(format!("duplicate JSON member: {key}")));
-            }
-            values.insert(key, decode_raw(raw, self.0 + 1).map_err(de::Error::custom)?);
-        }
-        Ok(Value::Object(values))
-    }
+// RawValue rejects nested objects whose first key is its private sentinel.
+// Both that key and arbitrary_precision's Number sentinel are legal user keys.
+// Let serde_json validate the syntax and delimit tokens without interpreting
+// either sentinel or rounding a number.
+fn take_token<'a>(input: &mut &'a [u8]) -> Result<&'a [u8]> {
+    let mut stream = serde_json::Deserializer::from_slice(input).into_iter::<IgnoredAny>();
+    stream
+        .next()
+        .ok_or("missing JSON value")?
+        .map_err(|e| e.to_string())?;
+    let (token, rest) = input.split_at(stream.byte_offset());
+    *input = rest;
+    Ok(token.trim_ascii_start())
 }
 
 pub(crate) fn decode(bytes: &[u8]) -> Result<Value> {
-    let raw =
-        serde_json::from_slice::<&RawValue>(bytes).map_err(|e| format!("invalid JSON: {e}"))?;
-    decode_raw(raw, 0).map_err(|e| format!("invalid JSON: {e}"))
+    serde_json::from_slice::<IgnoredAny>(bytes).map_err(|e| format!("invalid JSON: {e}"))?;
+    decode_raw(bytes.trim_ascii(), 0).map_err(|e| format!("invalid JSON: {e}"))
 }
 
-fn decode_raw(raw: &RawValue, depth: usize) -> Result<Value> {
+fn decode_raw(token: &[u8], depth: usize) -> Result<Value> {
     require(depth < 128, "JSON nesting limit exceeded")?;
-    let token = raw.get();
-    let mut deserializer = serde_json::Deserializer::from_str(token);
-    match token.as_bytes()[0] {
-        b'{' => deserializer.deserialize_map(Container(depth)),
-        b'[' => deserializer.deserialize_seq(Container(depth)),
+    match token[0] {
+        b'{' | b'[' => {
+            // The outer parse already checked commas, colons and end markers.
+            let object = token[0] == b'{';
+            let mut rest = token[1..token.len() - 1].trim_ascii();
+            let mut fields = serde_json::Map::new();
+            let mut items = Vec::new();
+            while !rest.is_empty() {
+                if object {
+                    let key: String = serde_json::from_slice(take_token(&mut rest)?)
+                        .map_err(|e| e.to_string())?;
+                    if fields.contains_key(&key) {
+                        return Err(format!("duplicate JSON member: {key}"));
+                    }
+                    rest = rest
+                        .trim_ascii_start()
+                        .strip_prefix(b":")
+                        .ok_or("missing colon")?;
+                    fields.insert(key, decode_raw(take_token(&mut rest)?, depth + 1)?);
+                } else {
+                    items.push(decode_raw(take_token(&mut rest)?, depth + 1)?);
+                }
+                rest = rest.trim_ascii_start();
+                if !rest.is_empty() {
+                    rest = rest.strip_prefix(b",").ok_or("missing comma")?;
+                }
+            }
+            Ok(if object {
+                Value::Object(fields)
+            } else {
+                Value::Array(items)
+            })
+        }
         b'-' | b'0'..=b'9' => {
+            let token = std::str::from_utf8(token).map_err(|e| e.to_string())?;
             let number = if token.contains(['.', 'e', 'E']) {
                 // Python parses decimal/exponent tokens as binary64, including
                 // signed underflow; integer tokens never pass through a float.
@@ -57,11 +72,10 @@ fn decode_raw(raw: &RawValue, depth: usize) -> Result<Value> {
                 Number::from_str(if token == "-0" { "0" } else { token })
                     .map_err(|e| e.to_string())?
             };
-            return Ok(Value::Number(number));
+            Ok(Value::Number(number))
         }
-        _ => serde_json::from_str(token),
+        _ => serde_json::from_slice(token).map_err(|e| e.to_string()),
     }
-    .map_err(|e| e.to_string())
 }
 
 // Compare Python int/float values without rounding an integer to binary64.
@@ -230,13 +244,9 @@ pub(super) fn element_offsets(data: &[u8]) -> Result<Vec<usize>> {
         }
     }
     fn value(data: &[u8], pos: &mut usize) -> Result<Value> {
-        let mut stream =
-            serde_json::Deserializer::from_slice(&data[*pos..]).into_iter::<&RawValue>();
-        let value = stream
-            .next()
-            .ok_or("missing JSON value")?
-            .map_err(|e| e.to_string())?;
-        *pos += stream.byte_offset();
+        let mut rest = &data[*pos..];
+        let value = take_token(&mut rest)?;
+        *pos = data.len() - rest.len();
         decode_raw(value, 0)
     }
     let mut pos = 0;

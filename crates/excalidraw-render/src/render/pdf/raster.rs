@@ -110,7 +110,8 @@ impl PreparedSvg {
     pub(super) fn new(tree: &usvg::Tree) -> Result<Self, FormatEncodeError> {
         // The serializer adapter preserves normalized numeric tokens, including
         // subnormals. Text is already outlined by usvg.
-        let xml = occurrence_resources(&expanded_xml(tree, &mut 0, None)?)?;
+        let mut nested_prefixes = Vec::new();
+        let xml = occurrence_resources(&expanded_xml(tree, &mut nested_prefixes, None)?)?;
         let document =
             roxmltree::Document::parse(&xml).map_err(|_| invalid("invalid normalized PDF SVG"))?;
         let prefix = namespace(&document, "__pdf_raster_")?;
@@ -128,6 +129,12 @@ impl PreparedSvg {
                         .and_then(|n| n.attribute("id"))
                 })
                 .unwrap_or("");
+            // Scoped IDs prevent collisions when inlining nested documents,
+            // but the effect's source ID was recorded before that expansion.
+            let usage = nested_prefixes
+                .iter()
+                .find_map(|prefix| usage.strip_prefix(prefix))
+                .unwrap_or(usage);
             usages.insert(id.clone(), usage.to_owned());
             // Move only the filter to an inner group. References to an original
             // group ID continue to refer to its unchanged outer native group.
@@ -357,7 +364,7 @@ fn pixmap(width: u32, height: u32) -> Result<tiny_skia::Pixmap, FormatEncodeErro
     tiny_skia::Pixmap::from_vec(pixels, size).ok_or_else(memory)
 }
 pub(super) fn parse(xml: &str) -> Result<usvg::Tree, FormatEncodeError> {
-    usvg::Tree::from_str(xml, &usvg::Options::default())
+    usvg::Tree::from_str(xml, &usvg::Options::default(), &usvg::Resolvers::default())
         .map_err(|_| invalid("could not parse PDF raster adapter SVG"))
 }
 
@@ -468,7 +475,7 @@ fn occurrence_resources(xml: &str) -> Result<String, FormatEncodeError> {
 // separate asset documents cannot accidentally share local resources.
 pub(super) fn expanded_xml(
     tree: &usvg::Tree,
-    ordinal: &mut usize,
+    nested_prefixes: &mut Vec<String>,
     prefix: Option<String>,
 ) -> Result<String, FormatEncodeError> {
     let serialized = super::raster_svg::write(tree, prefix)?;
@@ -486,11 +493,13 @@ pub(super) fn expanded_xml(
         if nested.contains_key(&image.encoded) {
             continue;
         }
-        *ordinal = ordinal.checked_add(1).ok_or_else(memory)?;
+        nested_prefixes.try_reserve(1).map_err(|_| memory())?;
+        let ordinal = nested_prefixes.len() + 1;
         let prefix = format!("{}{ordinal}_", namespace(&document, "__pdf_nested_")?);
+        nested_prefixes.push(try_owned(&prefix).map_err(|_| memory())?);
         nested.insert(
             image.encoded,
-            expanded_xml(image.tree, ordinal, Some(prefix))?,
+            expanded_xml(image.tree, nested_prefixes, Some(prefix))?,
         );
     }
     let mut edits = Vec::new();

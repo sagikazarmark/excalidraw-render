@@ -217,7 +217,8 @@ fn render_approved_svg_with_limits(limits: ResourceLimits) -> RenderOutcome {
 
 fn parse_svg(bytes: &[u8]) -> &str {
     let svg = std::str::from_utf8(bytes).expect("SVG is UTF-8");
-    usvg::Tree::from_str(svg, &usvg::Options::default()).expect("SVG is well-formed and semantic");
+    usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
+        .expect("SVG is well-formed and semantic");
     svg
 }
 
@@ -230,7 +231,7 @@ fn path_data(svg: &str) -> &str {
 
 fn rasterize_svg(bytes: &[u8]) -> Vec<u8> {
     let svg = std::str::from_utf8(bytes).expect("SVG is UTF-8");
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default())
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
         .expect("candidate SVG is accepted by the local fast viewer");
     let mut pixmap = Pixmap::new(200, 120).expect("focused raster dimensions are valid");
     resvg::render(&tree, Transform::identity(), &mut pixmap.as_mut());

@@ -31,7 +31,7 @@ cjk = ["excalidraw-fonts/cjk"]
 # `request.format-unavailable`. Both formats rasterize (PDF for its isolated
 # fallbacks), so each enables the rasterizer rather than one implying the other.
 png = ["dep:resvg", "dep:tiny-skia"]
-pdf = ["dep:krilla", "dep:resvg", "dep:tiny-skia"]
+pdf = ["dep:krilla", "dep:resvg", "dep:tiny-skia", "usvg/writer"]
 
 # docs.rs builds for every tier-1 target by default. The API is the same on
 # each; build only the release-qualified target (ADR-0006).
@@ -83,4 +83,4 @@ serde_json.workspace = true
 unicode-normalization.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
-wasm-bindgen-test = "=0.3.80"
+wasm-bindgen-test = "=0.3.81"

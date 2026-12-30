@@ -51,11 +51,12 @@ pub fn rasterize(svg: &str, context: &str) -> CanonicalRgba8 {
         }
     }
 
-    let options = usvg::Options {
-        fontdb: Arc::new(database),
+    let font = usvg::FontdbResolver::new(move || database);
+    let resolvers = usvg::Resolvers {
+        font: &font,
         ..Default::default()
     };
-    let tree = usvg::Tree::from_str(svg, &options)
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &resolvers)
         .unwrap_or_else(|error| panic!("{context}: SVG parses: {error}"));
     let size = tree.size().to_int_size();
     let mut pixmap = Pixmap::new(size.width(), size.height()).expect("raster size is valid");

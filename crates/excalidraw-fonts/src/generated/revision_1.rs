@@ -6851,7 +6851,7 @@ pub static REVISION_1: RevisionCatalog = RevisionCatalog {
         npm_integrity: "sha512-6i5Gt7IDTOH//qa0Z315Ly5iVRhjWpu2whrlQFqkuwrkKUWgRsMk0P5qdE7bpyDpai7jeLeWYkyj1eVAfni1lw==",
         reference_profile_digest: "sha256:1e08a342359ac1c7eed1384b8e027a8289257b46bdccbbad3a9980e786136b71",
         frame_reference_profile_digest: "sha256:63bf16ee197e7c6e79f917988e04aafec4c89c39de87b08ad10dd19712cde77e",
-        catalog_sha256: "b8a62a9b85971dc5c24e6909eafcf04b5d9b82fb298f6876fe4b52c5cc32c49a",
+        catalog_sha256: "6d109bb04ff65383217d9fa0d3c8a7ad800a3aaeaebedc8467df3a4a06965ade",
     catalog_json: include_bytes!("../../catalog/revision-1.json"),
     incorporated_artifacts: &[
         IncorporatedArtifact {
@@ -6886,7 +6886,7 @@ pub static REVISION_1: RevisionCatalog = RevisionCatalog {
         },
         IncorporatedArtifact {
             repository_path: "tests/oracle/compatibility-artifacts/revision-1-svg-font-subset-profile.json",
-            sha256: "f23470d703abde83ac59cd7408d8114fa6128f9069ae63d53b1a83092d85ba15",
+            sha256: "34879a4a691955b3f64218590f6529490ac0ddc974e071ab4e53ec47d86a7a51",
             bytes: include_bytes!("../../catalog/incorporated/svg-font-subset-profile.json"),
         },
         IncorporatedArtifact {

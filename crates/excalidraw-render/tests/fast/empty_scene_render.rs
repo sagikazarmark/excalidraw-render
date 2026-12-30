@@ -13,7 +13,7 @@ fn valid_empty_scene_renders_a_complete_svg_artifact() {
     assert_outcome_contract(&outcome, OutputFormat::Svg);
     let artifact = outcome.artifact();
     let svg = std::str::from_utf8(artifact.bytes()).expect("SVG is UTF-8");
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default())
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
         .expect("SVG is well-formed and renderable");
 
     assert_eq!(tree.size().width(), 20.0);

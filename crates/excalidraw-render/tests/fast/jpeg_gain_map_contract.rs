@@ -694,8 +694,8 @@ fn admitted(row: &Value, base: &Value, defect: bool) {
             ) {
                 ("hdr-ramp", "ramp") => (553, 0.860099630813284),
                 ("hdr-edges", "ramp") => (648, 0.8479795899866851),
-                ("hdr-ramp", "edges") => (1214, 0.9116739114307459),
-                ("hdr-edges", "edges") => (1262, 0.8737353963660468),
+                ("hdr-ramp", "edges") => (1214, 0.9117147541789191),
+                ("hdr-edges", "edges") => (1262, 0.8737762314707271),
                 _ => panic!("outside #190 color measurement scope"),
             };
             known_defect(

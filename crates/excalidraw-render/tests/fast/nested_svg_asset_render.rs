@@ -1360,10 +1360,9 @@ fn hostile_filter_effects_are_refused_by_their_charged_work() {
 
 #[test]
 fn convolve_orders_past_u32_are_removed_before_the_viewer_parses_them() {
-    // usvg multiplies the two orders in `u32`: with overflow checks on (this
-    // tier, and any consumer's debug build) a product past `u32::MAX` would
-    // panic, and without them "65536 65537" wraps to a 65536-cell kernel the
-    // matrix below matches. Each such `order` is dropped as unsafe content.
+    // Older viewers multiplied the two orders in `u32`: "65536 65537"
+    // wraps to a 65536-cell kernel the matrix below matches. Keep dropping
+    // each such `order` even though filtra checks the full product.
     let wrapped_kernel = vec!["1"; 65_536].join(" ");
     let hostile = [
         format!(r#"<feConvolveMatrix order="65536 65537" kernelMatrix="{wrapped_kernel}"/>"#),

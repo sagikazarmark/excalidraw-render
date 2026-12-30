@@ -9,7 +9,7 @@
 //! fallback, measure the tree with the transform and surface they are about to
 //! hand resvg, and charge that before it runs.
 //!
-//! The walk follows `resvg::render`'s own traversal (resvg 0.49): the same
+//! The walk follows `resvg::render`'s traversal (resvg 0.51): the same
 //! group isolation, a filtered layer laid out without its transform's
 //! rotation and skew, layer bounds clamped to the filter context, filter
 //! regions cropped out of their layer, pattern tiles, masks, `feImage`
@@ -19,7 +19,7 @@
 //! measure is an upper bound. Costs are integer and saturating.
 
 use tiny_skia::IntRect;
-use usvg::filter::Kind;
+use usvg::filtra_types::{Node, Primitive as Kind};
 use usvg::Transform;
 
 /// Work units per pixel of every primitive's result: the input copy, colour
@@ -28,13 +28,9 @@ const PRIMITIVE_PIXEL_WORK: u64 = 16;
 /// Work units per pixel of a filtered group's own layer: painting its content
 /// into the layer and compositing the filter result back.
 const LAYER_PIXEL_WORK: u64 = 16;
-/// Additional work units per pixel of a Gaussian blur resvg approximates with
-/// three box passes over each axis (a device deviation of at least 2),
-/// independent of the deviation.
+/// Preserve the wide and narrow blur charges across the move to filtra.
 const BOX_BLUR_PIXEL_WORK: u64 = 112;
-/// Additional work units per pixel of a narrower Gaussian blur, which resvg
-/// runs as a recursive (IIR) filter: four steps each way over every channel
-/// and axis, in `f64`, column by column.
+/// Additional work units per pixel of a narrower Gaussian blur.
 const IIR_BLUR_PIXEL_WORK: u64 = 496;
 /// Additional work units per pixel, channel and octave of `feTurbulence`: one
 /// gradient-noise evaluation.
@@ -250,6 +246,9 @@ impl Walk {
         if !group.filters().is_empty() {
             self.charge(pixels, pixels.saturating_mul(LAYER_PIXEL_WORK));
         }
+        let Some(context) = context.translate(-layer.x(), -layer.y()) else {
+            return;
+        };
         self.nodes(group, context, transform, size);
         for filter in group.filters() {
             self.filter(filter, transform, size);
@@ -286,36 +285,28 @@ impl Walk {
         }
         let transform = transform.post_translate(-region.x() as f32, -region.y() as f32);
         let pixels = u64::from(source.0).saturating_mul(u64::from(source.1));
-        for primitive in filter.primitives() {
+        for (node, subregion) in filter.nodes().iter().zip(filter.subregions()) {
             if self.exhausted() {
                 return;
             }
-            let Some(subregion) = primitive
-                .rect()
-                .transform(transform)
-                .map(|r| r.to_int_rect())
-            else {
-                // resvg abandons the whole filter on an invalid subregion.
-                return;
-            };
-            let per_pixel = primitive_pixel_work(primitive.kind(), transform, source);
+            let per_pixel = primitive_pixel_work(node, transform, source);
             self.charge(pixels, pixels.saturating_mul(per_pixel));
-            if let Kind::Image(image) = primitive.kind() {
+            if let Kind::Image(image) = &node.primitive {
                 let (sx, sy) = transform.get_scale();
                 let Some(context) = IntRect::from_xywh(0, 0, region.width(), region.height())
                 else {
                     continue;
                 };
                 self.nodes(
-                    image.root(),
+                    image,
                     context,
                     Transform::from_row(
                         sx,
                         0.0,
                         0.0,
                         sy,
-                        subregion.x() as f32,
-                        subregion.y() as f32,
+                        subregion.x * sx + transform.tx,
+                        subregion.y * sy + transform.ty,
                     ),
                     (region.width(), region.height()),
                 );
@@ -326,16 +317,15 @@ impl Walk {
 
 /// The work units per pixel of one primitive, whose input and result are at
 /// most `source` in size, under the filter's device `transform`.
-fn primitive_pixel_work(kind: &Kind, transform: Transform, source: (u32, u32)) -> u64 {
-    let own = match kind {
-        Kind::GaussianBlur(blur) => blur_pixel_work(blur.std_dev_x(), blur.std_dev_y(), transform),
-        Kind::DropShadow(shadow) => {
-            blur_pixel_work(shadow.std_dev_x(), shadow.std_dev_y(), transform)
-                .saturating_add(SIMPLE_PIXEL_WORK)
-        }
+fn primitive_pixel_work(node: &Node<usvg::Group>, transform: Transform, source: (u32, u32)) -> u64 {
+    let own = match &node.primitive {
+        Kind::GaussianBlur(blur) => blur_pixel_work(blur.std_dev_x, blur.std_dev_y, transform),
+        Kind::DropShadow(shadow) => blur_pixel_work(shadow.std_dev_x, shadow.std_dev_y, transform)
+            .saturating_add(SIMPLE_PIXEL_WORK),
         Kind::Turbulence(turbulence) => {
             // Four channels, each summing one noise evaluation per octave.
-            u64::from(turbulence.num_octaves())
+            u64::try_from(turbulence.num_octaves)
+                .unwrap_or_default()
                 .saturating_mul(4)
                 .saturating_mul(TURBULENCE_OCTAVE_WORK)
         }
@@ -343,10 +333,7 @@ fn primitive_pixel_work(kind: &Kind, transform: Transform, source: (u32, u32)) -
             // resvg scans a `2 * round(r) + 1` neighbourhood per pixel,
             // clamped to the input, so its cost grows with the radius squared.
             let (sx, sy) = transform.get_scale();
-            let (rx, ry) = (
-                morphology.radius_x().get() * sx,
-                morphology.radius_y().get() * sy,
-            );
+            let (rx, ry) = (morphology.radius_x * sx, morphology.radius_y * sy);
             if rx > 0.0 && ry > 0.0 {
                 let span =
                     |radius: f32| (radius.round() as u32).saturating_mul(2).saturating_add(1);
@@ -360,20 +347,18 @@ fn primitive_pixel_work(kind: &Kind, transform: Transform, source: (u32, u32)) -
             }
         }
         Kind::ConvolveMatrix(convolve) => {
-            let matrix = convolve.matrix();
-            let cells = u64::from(matrix.columns()).saturating_mul(u64::from(matrix.rows()));
-            // usvg multiplies the order in `u32`; a product that wrapped
-            // yields a kernel resvg would index out of bounds. The sanitizer
-            // drops such an `order` first; should one reach a tree anyway,
-            // never paint it.
-            if u64::try_from(matrix.data().len()).ok() != Some(cells) {
-                return u64::MAX;
+            let cells = u64::from(convolve.order_x) * u64::from(convolve.order_y);
+            // filtra passes the input through when the kernel length does
+            // not match the full order product (including a dropped order).
+            if u64::try_from(convolve.kernel.len()).ok() == Some(cells) {
+                cells.saturating_mul(KERNEL_CELL_WORK)
+            } else {
+                0
             }
-            cells.saturating_mul(KERNEL_CELL_WORK)
         }
         Kind::DiffuseLighting(_) | Kind::SpecularLighting(_) => LIGHTING_PIXEL_WORK,
         Kind::ComponentTransfer(_) => TRANSFER_PIXEL_WORK,
-        Kind::Merge(merge) => u64::try_from(merge.inputs().len())
+        Kind::Merge(_) => u64::try_from(node.inputs.len())
             .unwrap_or(u64::MAX)
             .saturating_mul(SIMPLE_PIXEL_WORK),
         Kind::ColorMatrix(_)
@@ -386,16 +371,10 @@ fn primitive_pixel_work(kind: &Kind, transform: Transform, source: (u32, u32)) -
     PRIMITIVE_PIXEL_WORK.saturating_add(own)
 }
 
-/// The blur work per pixel resvg's `resolve_std_dev` selects for the device
-/// deviations: none when both are zero, a box blur when either reaches 2,
-/// otherwise the recursive filter.
-fn blur_pixel_work(
-    std_dev_x: usvg::PositiveF32,
-    std_dev_y: usvg::PositiveF32,
-    transform: Transform,
-) -> u64 {
+/// The revision-1 blur charge is based on device-space deviations.
+fn blur_pixel_work(std_dev_x: f32, std_dev_y: f32, transform: Transform) -> u64 {
     let (sx, sy) = transform.get_scale();
-    let (x, y) = (std_dev_x.get() * sx, std_dev_y.get() * sy);
+    let (x, y) = (std_dev_x * sx, std_dev_y * sy);
     if x == 0.0 && y == 0.0 {
         0
     } else if x >= 2.0 || y >= 2.0 {
@@ -445,7 +424,7 @@ fn group_layer(
     context: IntRect,
     transform: Transform,
 ) -> Option<(IntRect, Transform)> {
-    let bbox = group.layer_bounding_box().transform(transform)?;
+    let bbox = group.layer_bounding_box()?.transform(transform)?;
     let layer = if group.filters().is_empty() {
         IntRect::from_xywh(
             (bbox.x().floor() as i32).checked_sub(2)?,
@@ -498,7 +477,8 @@ mod tests {
     use super::*;
 
     fn tree(svg: &str) -> usvg::Tree {
-        usvg::Tree::from_str(svg, &usvg::Options::default()).expect("fixture parses")
+        usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
+            .expect("fixture parses")
     }
 
     fn measure(svg: &str) -> FilterWork {

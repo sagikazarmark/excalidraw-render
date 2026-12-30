@@ -1,7 +1,7 @@
 {
   "schema": "excalidraw-render/coverage-ownership/v1",
   "compatibility_revision": 1,
-  "catalog_sha256": "b7db0eec04bcc5d60aed90db656be669ecb09cff3706abe6fe2f3c17b42c18f5",
+  "catalog_sha256": "af07ddcfbe79ac53193f18ed46c67cf47a8a6eae685b6ba7c8efa3b1c00c77ab",
   "approval": null,
   "assignments": [
     {
@@ -1806,7 +1806,7 @@
           "kind": "record",
           "record": {
             "path": "tests/conformance/coverage/pdf-judgments.json",
-            "sha256": "ab8a3abc47f3dc93082c7e088284066849e88b9bf3fc86e24b79cb641478ddeb"
+            "sha256": "bdb54bcabba0643e21e42ea98e400f1651894e1ea618f43a4295b36c3be53c5f"
           },
           "approval_subject_sha256": "sha256:f0b9119f08e53d2d51873960722d4ab15619f6e2510291aa0389e6ad2f390f4a",
           "verifier": "pdf-judgments"
@@ -9916,9 +9916,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycbcr-1x4-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -10069,9 +10090,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycbcr-2x4-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -10164,9 +10206,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycbcr-4x2-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -10317,9 +10380,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycck-1x4-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -10470,9 +10554,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycck-2x4-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -10565,9 +10670,30 @@
     {
       "id": "codec:jpeg:color-sampling:ycck-4x2-baseline",
       "disposition": {
-        "status": "gap",
-        "issue": 187,
-        "reason": "JPEG color/sampling matrix cell needs both reference-authority gates; see #187 for current sampling/color defects. Coarse facets remain open."
+        "status": "owned",
+        "owner": {
+          "kind": "test",
+          "source": {
+            "path": "crates/excalidraw-render/tests/fast/jpeg_color_contract.rs",
+            "sha256": "8f78dec54564275b6f07d5ac8053e9d9bb7d523e8d24263f4ea68c37f80e7d37"
+          },
+          "function": "issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+          "binary": "fast",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--release",
+            "-p",
+            "excalidraw-render",
+            "--test",
+            "fast",
+            "jpeg_color_contract::issue_187_baseline_sampling_cells_pass_both_reference_authorities",
+            "--",
+            "--exact"
+          ]
+        },
+        "rationale": "The zune-jpeg 0.5.19 noninterleaved baseline samples pass both reference authorities for the ramp and edges patterns, with zero changed pixels and SSIM 1.0 in PNG and PDF, retained SVG bytes and empty diagnostics."
       }
     },
     {
@@ -50450,14 +50576,14 @@
         "owner": {
           "kind": "representative",
           "binding": {
-            "case": "representative.stage4-frames-text-assets.v30",
+            "case": "representative.stage4-frames-text-assets.v31",
             "registry": {
               "path": "tests/conformance/candidates/registry.json",
-              "sha256": "935ebfef3f9bda9f7e2e1aecf08de5c154867d4bc26f6291c5f2e51002a94c62"
+              "sha256": "8af89b7cf110ba35a1e6ad4412caddfa758f7cf5d084cf2a2a17d927dec6f514"
             },
             "manifest": {
-              "path": "tests/conformance/candidates/stage4-frames-text-assets-v30/manifest.json",
-              "sha256": "19f0becb08c214ca78972351c36a01fe7196c74f10897dc7a9a1230651b142c7"
+              "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/manifest.json",
+              "sha256": "905bc08f3d98aa9a345ddcbef854229c13abfaf6d50b52d513c5080b098defa8"
             },
             "approval_subject_sha256": "",
             "command": [
@@ -50470,7 +50596,7 @@
               "--",
               "conformance",
               "candidate-verify",
-              "tests/conformance/candidates/stage4-frames-text-assets-v30"
+              "tests/conformance/candidates/stage4-frames-text-assets-v31"
             ]
           }
         },
