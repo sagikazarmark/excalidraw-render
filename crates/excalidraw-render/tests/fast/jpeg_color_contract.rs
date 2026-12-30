@@ -1,5 +1,5 @@
-//! Independent JPEG reference gates. #187 color corrections pass canonical
-//! budgets; six sampling cells retain exact known-defect measurements.
+//! Independent JPEG reference gates, including the noninterleaved baseline
+//! sampling cells repaired by zune-jpeg (#187).
 use crate::common::lower_hex;
 use base64::Engine as _;
 use excalidraw_render::{OutputFormat, RenderRequest, Renderer, SceneDocument};
@@ -288,27 +288,16 @@ fn extent_gates_reject_artifacts_with_unchanged_image_payloads() {
     }
 }
 
-fn sampling_defect(id: &str) -> Option<(u64, u64)> {
-    // Six baseline sampling cells are still unqualified under #187. These
-    // exact measurements are not error ceilings or approved exceptions.
-    Some(match id {
-        "ycbcr-4x2-baseline-ramp" => (814, 0x3fcc5b0a24de3b74),
-        "ycbcr-4x2-baseline-edges" => (1507, 0x3fbd6cebb4036331),
-        "ycbcr-1x4-baseline-ramp" => (822, 0x3fc4cc85cad8760a),
-        "ycbcr-1x4-baseline-edges" => (1536, 0x3fbe499a5f7bd0d1),
-        "ycbcr-2x4-baseline-ramp" => (821, 0x3fc49786fb86165f),
-        "ycbcr-2x4-baseline-edges" => (1521, 0x3fbee9df3bb84b69),
-        "ycck-4x2-baseline-ramp" => (825, 0x3f41f75c931c33e4),
-        "ycck-4x2-baseline-edges" => (1536, 0x3f1d786c5dc23a31),
-        "ycck-1x4-baseline-ramp" => (825, 0x3f41f6edcda7062a),
-        "ycck-1x4-baseline-edges" => (1536, 0x3f1bd5d3252e3748),
-        "ycck-2x4-baseline-ramp" => (825, 0x3f41f1dc1ac80141),
-        "ycck-2x4-baseline-edges" => (1536, 0x3f1cc3d0228479b7),
-        _ => return None,
-    })
+fn noninterleaved_baseline(row: &Value) -> bool {
+    row["mode"] == "baseline"
+        && matches!(row["model"].as_str(), Some("ycbcr" | "ycck"))
+        && matches!(
+            (row["sampling"][0].as_u64(), row["sampling"][1].as_u64()),
+            (Some(4), Some(2)) | (Some(1 | 2), Some(4))
+        )
 }
 
-fn check(row: &Value) -> usize {
+fn check(row: &Value) {
     let id = row["id"].as_str().unwrap();
     assert_eq!(row["reference"]["admitted"], true, "{id}");
     let jpeg = decode(&row["jpeg_base64"]);
@@ -321,7 +310,6 @@ fn check(row: &Value) -> usize {
         row["width"].as_u64().unwrap() as u32,
         row["height"].as_u64().unwrap() as u32,
     );
-    let mut pins = 0;
     for format in [OutputFormat::Svg, OutputFormat::Png, OutputFormat::Pdf] {
         let request = RenderRequest::builder(format)
             .padding(0.0)
@@ -404,28 +392,17 @@ fn check(row: &Value) -> usize {
             ComparisonMode::Canonical,
         )
         .unwrap();
-        if let Some((changed, bits)) = sampling_defect(id) {
-            assert!(!result.passed(), "#187 sampling pin became stale: {id}");
-            assert_eq!(result.whole.changed_pixels, changed, "{id}");
-            let SsimOutcome::Score(score) = result.whole.ssim else {
-                panic!("SSIM expected")
-            };
-            assert_eq!(
-                score.to_bits(),
-                bits,
-                "#187 sampling measurement moved: {id}"
-            );
-            pins += 1;
-        } else {
-            assert!(
-                result.passed(),
-                "JPEG {id} {format:?}: changed={} SSIM={:?}",
-                result.whole.changed_pixels,
-                result.whole.ssim
-            );
+        assert!(
+            result.passed(),
+            "JPEG {id} {format:?}: changed={} SSIM={:?}",
+            result.whole.changed_pixels,
+            result.whole.ssim
+        );
+        if noninterleaved_baseline(row) {
+            assert_eq!(result.whole.changed_pixels, 0, "{id}");
+            assert_eq!(result.whole.ssim, SsimOutcome::Score(1.0), "{id}");
         }
     }
-    pins
 }
 
 #[test]
@@ -437,25 +414,27 @@ pub(super) fn qualified_gray_rgb_and_ycbcr_cells_pass_both_reference_authorities
         .as_array()
         .unwrap()
         .iter()
-        .filter(|r| sampling_defect(r["id"].as_str().unwrap()).is_none())
+        .filter(|r| !noninterleaved_baseline(r))
         .collect();
     assert_eq!(rows.len(), 64);
     for row in rows {
-        assert_eq!(check(row), 0);
+        check(row);
     }
 }
 
 #[test]
-fn issue_187_baseline_sampling_cells_remain_explicit_defects() {
+fn issue_187_baseline_sampling_cells_pass_both_reference_authorities() {
     let record = evidence();
     let rows: Vec<_> = record["cases"]
         .as_array()
         .unwrap()
         .iter()
-        .filter(|r| sampling_defect(r["id"].as_str().unwrap()).is_some())
+        .filter(|r| noninterleaved_baseline(r))
         .collect();
     assert_eq!(rows.len(), 12);
-    assert_eq!(rows.into_iter().map(check).sum::<usize>(), 24);
+    for row in rows {
+        check(row);
+    }
 }
 
 pub(super) fn cmyk_component_probe_isolates_reference_truncation_from_decoder_rounding() {
@@ -627,7 +606,7 @@ fn provisional_adobe_color_space_does_not_override_three_component_rgb() {
 }
 
 #[test]
-fn issue_187_minimized_noninterleaved_neutral_image_still_exposes_missing_rows() {
+fn issue_187_noninterleaved_neutral_image_preserves_every_row() {
     for sampling in [
         jpeg_encoder::SamplingFactor::F_4_2,
         jpeg_encoder::SamplingFactor::F_1_4,
@@ -675,16 +654,8 @@ fn issue_187_minimized_noninterleaved_neutral_image_still_exposes_missing_rows()
                     .iter()
                     .filter(|p| **p != [96, 96, 96, 255])
                     .count();
-                let expected_wrong = match width {
-                    1 => 0,
-                    9 => 9,
-                    17 if sampling == jpeg_encoder::SamplingFactor::F_4_2 => 153,
-                    17 => 289,
-                    33 => 825,
-                    _ => unreachable!(),
-                };
                 assert_eq!(
-                    wrong, expected_wrong,
+                    wrong, 0,
                     "#187 neutral measurement changed: {sampling:?} {width}x{height} {format:?}"
                 );
             }

@@ -13,7 +13,7 @@
       "sceneJson": "{\"type\":\"excalidraw\",\"version\":2,\"elements\":[{\"id\":\"fuzz-nul\",\"type\":\"text\",\"width\":160,\"height\":40,\"fontSize\":20,\"fontFamily\":2,\"text\":\"A\\u0000B\",\"updated\":1}],\"appState\":{},\"files\":{}}"
     }
   ],
-  "subsetProfileSha256": "0b6ec496a92a1aa2d0fdcca9ab0ca57c7ff5f18300473da8e46755d67572fca4",
+  "subsetProfileSha256": "998e683e546fcbd957d035ea5143b00d428e415dba3b418837793432fdba7bec",
   "sourceIdentity": "fonts/Liberation/LiberationSans-Regular.woff2@sha256:006a2b28cbbeeaec937d1b367d0949f5f48ef4b2e7b4e1d8dc7a799d2d639be8",
   "sourceSha256": "006a2b28cbbeeaec937d1b367d0949f5f48ef4b2e7b4e1d8dc7a799d2d639be8",
   "fixedSeedHex": "6a09e667f3bcc908",
@@ -54,7 +54,7 @@
       "partialOutput": false,
       "expected": {
         "kind": "valid",
-        "woff2_sha256": "230ab62f8f4af1a70d1ee38403ac88e661017e55ce5c05b9b4b9c42934970cf7"
+        "woff2_sha256": "294ceb99016528cef49ceb71758c84a1cd125ea5330ddd8e7564f3181abd7a09"
       }
     },
     {
@@ -66,7 +66,7 @@
       "partialOutput": false,
       "expected": {
         "kind": "valid",
-        "woff2_sha256": "230ab62f8f4af1a70d1ee38403ac88e661017e55ce5c05b9b4b9c42934970cf7"
+        "woff2_sha256": "294ceb99016528cef49ceb71758c84a1cd125ea5330ddd8e7564f3181abd7a09"
       }
     },
     {
@@ -141,7 +141,7 @@
       "partialOutput": false,
       "expected": {
         "kind": "valid",
-        "woff2_sha256": "230ab62f8f4af1a70d1ee38403ac88e661017e55ce5c05b9b4b9c42934970cf7"
+        "woff2_sha256": "294ceb99016528cef49ceb71758c84a1cd125ea5330ddd8e7564f3181abd7a09"
       }
     }
   ],

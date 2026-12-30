@@ -91,15 +91,11 @@ each one at runtime.
 
 These affect unusual or malformed embedded images only.
 
-- Some less common JPEG sampling configurations and CMYK/YCCK conversions differ
-  from Chromium ([#187](https://github.com/sagikazarmark/excalidraw-render/issues/187)).
-  HDR-base JPEG gain-map projection is incomplete
+- HDR-base JPEG gain-map projection is incomplete
   ([#190](https://github.com/sagikazarmark/excalidraw-render/issues/190)).
-- The pinned JPEG decoder can accept truncated entropy before a retained scan
-  marker even in strict mode. Such malformed JPEGs can produce incorrect
-  pixels instead of decode-failure recovery. Marker/framing checks alone do not
-  validate all entropy. Such output is still deterministic and bounded; this is
-  a correctness limitation, not memory corruption
+- SVG passthrough can retain a JPEG with truncated entropy before a scan
+  marker because it checks framing without decoding every scan. PNG and PDF
+  now report `image.decode-failed` for the regression case
   ([#193](https://github.com/sagikazarmark/excalidraw-render/issues/193)).
 - A lossless WebP with bitstream alpha, a clear VP8X alpha flag, and a transforming
   ICC profile has a known color mismatch

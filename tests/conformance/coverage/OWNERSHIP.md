@@ -18,12 +18,12 @@ judgment records retain their existing integrity checks.
 The ledger has 2,440 obligations: 118 focused-case labels, 605 surface field ×
 format rows, 122 diagnostic × format rows, 22 manifest tolerance-exception
 scopes, 1,543 codec/profile obligations, 4 interactions, 4 closure obligations
-and 22 advisory `layer:*` rows. 2,421 are owned, 3 are excluded (the
+and 22 advisory `layer:*` rows. 2,427 are owned, 3 are excluded (the
 generic-fallback entries, bound to
 [the reachability proof](../../../docs/research/known-element-replacement-reachability.md))
-and 16 are explicit gaps: two closure obligations
-(`closure:atomic-profile-inventory`, `closure:process-target-equality`), the
-six JPEG 1x4/2x4/4x2 sampling cells (#187) and the eight JPEG MPF gain-map
+and 10 are explicit gaps: two closure obligations
+(`closure:atomic-profile-inventory`, `closure:process-target-equality`) and
+the eight JPEG MPF gain-map
 cells (#190), all 0.1.0 follow-ups in the
 [release policy](../../../docs/release-0.1.0.md). These counts are **not a
 coverage percentage**: the
@@ -32,7 +32,7 @@ zero-gap claim for the current inventory, and `verify-closure` fails until
 they are complete.
 
 The representative interaction is owned through the strict adapter by
-`representative.stage4-frames-text-assets.v30`, the registered candidate.
+`representative.stage4-frames-text-assets.v31`, the registered candidate.
 Earlier representative revisions were pruned under ADR-0022.
 
 Five-layer mappings are advisory. Ordinary `verify-ownership` does not

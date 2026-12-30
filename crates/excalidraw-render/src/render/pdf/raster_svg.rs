@@ -237,10 +237,10 @@ pub(super) fn write<'a>(
         let mut image_nodes = resource(filter.id())?
             .children()
             .filter(|n| n.has_tag_name("feImage"));
-        for primitive in filter.primitives() {
-            if let usvg::filter::Kind::Image(image) = primitive.kind() {
+        for input in filter.nodes() {
+            if let usvg::filtra_types::Primitive::Image(image) = &input.primitive {
                 let image_xml = image_nodes.next().ok_or_else(error)?;
-                if let Some(child) = image.root().children().first() {
+                if let Some(child) = image.children().first() {
                     if child.id().is_empty() {
                         // usvg's writer emits href="#" and deduplicates anonymous
                         // feImage inputs by the empty ID. Serialize each input
@@ -252,7 +252,7 @@ pub(super) fn write<'a>(
                             .map_err(|_| super::raster::memory())?;
                         write!(input_definitions, "<g id=\"{id}\">")
                             .map_err(|_| super::raster::memory())?;
-                        for child in image.root().children() {
+                        for child in image.children() {
                             input_node(
                                 child,
                                 prefix.as_deref().unwrap_or(""),

@@ -142,7 +142,7 @@ cargo run --locked -p xtask -- catalog verify
 ```
 
 The catalog also records every official font chunk's reviewed decode, the sfnt
-the pinned `wuff 0.2.9` decode of its exact bytes produces and the only bytes
+the pinned `wuff 0.2.10` decode of its exact bytes produces and the only bytes
 PDF may embed for it (spec 8.6). `catalog verify` re-derives all 230 decodes
 and compares the actual decoded bytes; `import` and `materialize` regenerate the
 record.

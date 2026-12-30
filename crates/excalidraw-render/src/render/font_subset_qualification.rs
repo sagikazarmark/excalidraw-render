@@ -22,7 +22,7 @@ const SOURCE_MANIFEST_SIDECAR: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/oracle/reference-profiles/revision-1-assets.sha256"
 ));
-const PROFILE_SHA256: &str = "0b6ec496a92a1aa2d0fdcca9ab0ca57c7ff5f18300473da8e46755d67572fca4";
+const PROFILE_SHA256: &str = "998e683e546fcbd957d035ea5143b00d428e415dba3b418837793432fdba7bec";
 /// Per-cell trace digests are not pinned: cross-target equality of the
 /// aggregate `resourceTracesSha256` is the determinism property (ADR-0002).
 /// Building with `EXCALIDRAW_FONT_SUBSET_TRACE_DIGESTS` set dumps one digest

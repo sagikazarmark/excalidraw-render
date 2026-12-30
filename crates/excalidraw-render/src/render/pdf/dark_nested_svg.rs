@@ -42,7 +42,7 @@ fn invalid(message: &str) -> FormatEncodeError {
 
 /// The nested SVG with dark mode lowered into its content.
 pub(super) fn lower(tree: &usvg::Tree) -> Result<usvg::Tree, FormatEncodeError> {
-    let xml = expanded_xml(tree, &mut 0, None)?;
+    let xml = expanded_xml(tree, &mut Vec::new(), None)?;
     let document = roxmltree::Document::parse(&xml)
         .map_err(|_| invalid("invalid normalized dark-mode nested SVG"))?;
     let mut edits = Vec::new();
@@ -126,7 +126,8 @@ mod tests {
     use super::*;
 
     fn tree(svg: &str) -> usvg::Tree {
-        usvg::Tree::from_str(svg, &usvg::Options::default()).expect("fixture parses")
+        usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
+            .expect("fixture parses")
     }
 
     fn fill_of_first_path(group: &usvg::Group) -> Option<[u8; 3]> {

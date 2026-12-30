@@ -1,0 +1,392 @@
+{
+  "schema": "excalidraw-render/candidate-viewer-collection/v1",
+  "candidate_directory": "tests/conformance/candidates/stage4-frames-text-assets-v31",
+  "profiles": [
+    {
+      "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/chromium-text-profile.json",
+      "byte_length": 2361,
+      "sha256": "3c8f8477989d5336afcba594cd20b1f93fd5205e096b842ec282b6a754ec8ffa"
+    },
+    {
+      "path": "tests/conformance/viewer-profiles/canonical-pdf-pdfium-v1.json",
+      "byte_length": 4478,
+      "sha256": "789ddac1a15ce0342ca376df946b37f43be4da3ba7c6c0022436690bcc4765f6"
+    },
+    {
+      "path": "tests/conformance/viewer-profiles/canonical-pdf-pdfjs-v1.json",
+      "byte_length": 4072,
+      "sha256": "7e878d5ea6fa9dcbe712759016e3bf4e2fc4b298c91cb8a2e37acae732d8146e"
+    },
+    {
+      "path": "tests/conformance/viewer-profiles/canonical-svg-pure-rust-v1.json",
+      "byte_length": 4884,
+      "sha256": "3ffb9edeb9f02ccb8fe6e18ad714017bacee1af06cfffbda36568dc765bee674"
+    },
+    {
+      "path": "tests/conformance/comparator-profiles/canonical-visual-v1.json",
+      "byte_length": 4265,
+      "sha256": "4cb3f236ce675abb9ba566365322c9602f20a40e8a42c196df8a02be3a677588"
+    }
+  ],
+  "sources": [
+    {
+      "path": "tools/reference-oracle/scripts/stage4-candidate-views.mjs",
+      "byte_length": 6365,
+      "sha256": "4d9a62b8f5027fce679c2e8b96a77f46bf72c447126475a405bc5682308b9f6c"
+    },
+    {
+      "path": "tools/reference-oracle/scripts/stage4-viewer-assets.mjs",
+      "byte_length": 2885,
+      "sha256": "bf4cc17d0ac7f71955dd1940d1b90645191430291dfbe57d8bbe147c9363291f"
+    },
+    {
+      "path": "xtask/src/conformance_candidate.rs",
+      "byte_length": 17997,
+      "sha256": "15f03aa9efcc99baba46c02d37318d24cab4869ffce3c1402b2e4bacbe2b7f61"
+    },
+    {
+      "path": "Cargo.toml",
+      "byte_length": 9772,
+      "sha256": "84a317f0f6b1a57b03976290d7ac096bcab56bb3cdb289c3beaf641cc85b6c4e"
+    },
+    {
+      "path": "Cargo.lock",
+      "byte_length": 62274,
+      "sha256": "12a28dc1456bbf08321adc77ad1779d49d0595aa3b3777eb776b9ca22a439974"
+    },
+    {
+      "path": "xtask/Cargo.toml",
+      "byte_length": 1351,
+      "sha256": "42ec30e0d50f3bd2fe0570839922e0dcd9211e574c75bc5c6474ced17e134885"
+    },
+    {
+      "path": "tools/reference-oracle/package-lock.json",
+      "byte_length": 151230,
+      "sha256": "8857f2792a506163d150a5481122a4bb93b3646e356a57065770747a188d67fc"
+    },
+    {
+      "path": "tools/reference-oracle/scripts/svg-viewer.mjs",
+      "byte_length": 34890,
+      "sha256": "61968d7bca7fef68fa29af22368b5d7dfddda9be1c9a34e53f479cdb14c1a11b"
+    },
+    {
+      "path": "tools/reference-oracle/scripts/svg-viewer-text-audit.mjs",
+      "byte_length": 1880,
+      "sha256": "e4f5eb48b8c5478dd094f7fff9c5fb99201a0f14cc83c8fc2dabe38e1600681d"
+    },
+    {
+      "path": "tools/reference-oracle/run-svg-text-audit.sh",
+      "byte_length": 604,
+      "sha256": "fe7a3d188f2ccd42a471013b683a2b03a4c48bee9563ed874303fff400fd57b3"
+    },
+    {
+      "path": "tools/svg-viewer-rust/src/main.rs",
+      "byte_length": 47655,
+      "sha256": "2105e33e86647c8873487970b2bf06fe88b6f2db1bac473b4db221a3e936b722"
+    },
+    {
+      "path": "tools/svg-viewer-rust/Cargo.toml",
+      "byte_length": 740,
+      "sha256": "9606f477c766e56809e19d454548c97aa9f511c8b6c82f21c686bc12592785cd"
+    },
+    {
+      "path": "tools/svg-viewer-rust/Cargo.lock",
+      "byte_length": 17519,
+      "sha256": "50591b69b32ee857b2f70cebe25a4caec04e8ee4edc4f4f54b959d2d8157cec2"
+    },
+    {
+      "path": "tools/pdf-harness/run-pdfium.sh",
+      "byte_length": 928,
+      "sha256": "fc6e7e373a4c27e853f44e06e47808203cb00a8bab2e4f08e9a412889d588cd0"
+    },
+    {
+      "path": "tools/pdf-harness/run-pdfjs.sh",
+      "byte_length": 1141,
+      "sha256": "a944fd3b5e3e09daca96d372341585b3b17442b3421bf7697eb865d1abc8d82e"
+    },
+    {
+      "path": "tools/pdf-harness/pdfjs/render.mjs",
+      "byte_length": 3425,
+      "sha256": "05a480b74f8d68a6e59f0369e677d3e39fbc92d5c6848beaa1abdd99076a78cd"
+    },
+    {
+      "path": "tools/pdf-harness/pdfjs/package-lock.json",
+      "byte_length": 8850,
+      "sha256": "8d2e52c05cd56cd539e811738020b77fb0120d27baa9a4ac1486546071207ca9"
+    },
+    {
+      "path": "tools/pdf-harness/pdfium-rust/Cargo.toml",
+      "byte_length": 376,
+      "sha256": "a47f4f0674efa09816e21485a5b428ea72d2b5f85a045742866ccdd28b159837"
+    },
+    {
+      "path": "tools/pdf-harness/pdfium-rust/Cargo.lock",
+      "byte_length": 16158,
+      "sha256": "5ef67e4e80b1efe9307f5c401adcdc8fda847d78fa5301a552b93cabc3723b46"
+    },
+    {
+      "path": "tools/pdf-harness/pdfium-rust/src/main.rs",
+      "byte_length": 6317,
+      "sha256": "3eba46607a3077832effab12a34b7b4f7b4c5e47dd8a7f05f023bcb7ab9b857a"
+    },
+    {
+      "path": "tools/pdf-harness/pdfium-rust/src/lib.rs",
+      "byte_length": 446,
+      "sha256": "d8ac29a186ade08011b201943c5609b2e5023da33d2dbc50f6c842fbe2c8f460"
+    }
+  ],
+  "assets": [
+    {
+      "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/official-assets.json",
+      "byte_length": 1681,
+      "sha256": "fab24715063dc97cc67336dd76579ffc8e4d5180c8ce204ad6baeef0e9e94cba"
+    },
+    {
+      "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/native-assets.json",
+      "byte_length": 1675,
+      "sha256": "c7ddc95a266f0e0c0a86652d132c4a40e2126c57bea1daa127707377734cd89b"
+    }
+  ],
+  "captures": [
+    {
+      "id": "official-chromium",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/official.svg",
+        "byte_length": 7063,
+        "sha256": "c076a107dcbf6cdc235e464a13db0d890fd52c34bc3502448e0deb4bfbf762d3"
+      },
+      "viewer_profile": "tests/conformance/candidates/stage4-frames-text-assets-v31/chromium-text-profile.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/official-chromium.rgba",
+        "byte_length": 96000,
+        "sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27"
+      },
+      "runs": [
+        {
+          "browser_process_id": 84,
+          "container_namespace": "6e2f1aafaa20",
+          "browser_version": "149.0.7827.55",
+          "height": 120,
+          "lifecycle_updates": 2,
+          "animation_offset_microseconds": 0,
+          "platform_fonts": [
+            {
+              "familyName": "Excalifont",
+              "glyphCount": 10,
+              "isCustomFont": true,
+              "postScriptName": "Excalifont-Regular"
+            }
+          ],
+          "requests": [
+            "http://reference.invalid/input.svg"
+          ],
+          "rgba_sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27",
+          "virtual_time_ticks_base": 909100576.629,
+          "width": 200
+        },
+        {
+          "browser_process_id": 87,
+          "container_namespace": "7bb68a821ce7",
+          "browser_version": "149.0.7827.55",
+          "height": 120,
+          "lifecycle_updates": 2,
+          "animation_offset_microseconds": 0,
+          "platform_fonts": [
+            {
+              "familyName": "Excalifont",
+              "glyphCount": 10,
+              "isCustomFont": true,
+              "postScriptName": "Excalifont-Regular"
+            }
+          ],
+          "requests": [
+            "http://reference.invalid/input.svg"
+          ],
+          "rgba_sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27",
+          "virtual_time_ticks_base": 909103031.351,
+          "width": 200
+        }
+      ]
+    },
+    {
+      "id": "native-chromium",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/native.svg",
+        "byte_length": 15330,
+        "sha256": "2a27046e1297f8397868ab3e3b8fd45a79130dc3d358c2c4647a226e74adb4f8"
+      },
+      "viewer_profile": "tests/conformance/candidates/stage4-frames-text-assets-v31/chromium-text-profile.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/native-chromium.rgba",
+        "byte_length": 96000,
+        "sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27"
+      },
+      "runs": [
+        {
+          "browser_process_id": 78,
+          "container_namespace": "f2833624c735",
+          "browser_version": "149.0.7827.55",
+          "height": 120,
+          "lifecycle_updates": 2,
+          "animation_offset_microseconds": 0,
+          "platform_fonts": [
+            {
+              "familyName": "Excalifont",
+              "glyphCount": 10,
+              "isCustomFont": true,
+              "postScriptName": "Excalifont-Regular-2df64467b4171ab48904ac9863796653"
+            }
+          ],
+          "requests": [
+            "http://reference.invalid/input.svg"
+          ],
+          "rgba_sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27",
+          "virtual_time_ticks_base": 909105452.316,
+          "width": 200
+        },
+        {
+          "browser_process_id": 78,
+          "container_namespace": "5783add2a825",
+          "browser_version": "149.0.7827.55",
+          "height": 120,
+          "lifecycle_updates": 2,
+          "animation_offset_microseconds": 0,
+          "platform_fonts": [
+            {
+              "familyName": "Excalifont",
+              "glyphCount": 10,
+              "isCustomFont": true,
+              "postScriptName": "Excalifont-Regular-2df64467b4171ab48904ac9863796653"
+            }
+          ],
+          "requests": [
+            "http://reference.invalid/input.svg"
+          ],
+          "rgba_sha256": "100d99704264561daea15731b1809b5f1a3ea52b700235957faa2c22d7bb6f27",
+          "virtual_time_ticks_base": 909107924.788,
+          "width": 200
+        }
+      ]
+    },
+    {
+      "id": "native-pdfium",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/native.pdf",
+        "byte_length": 11023,
+        "sha256": "abbc64e2f341569d67d306eaaeea6f810ded8e8356c4f83841608c2b17fc5642"
+      },
+      "viewer_profile": "tests/conformance/viewer-profiles/canonical-pdf-pdfium-v1.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/native-pdfium.rgba",
+        "byte_length": 96000,
+        "sha256": "e871292ec41aea3d358e3896fbed30421708e0ff1f677136a29f3d18c49c3685"
+      },
+      "runs": [
+        {
+          "adapter": "pdfium-render/0.9.4",
+          "byte_length": 96000,
+          "height": 120,
+          "layout": "top-left-row-major",
+          "library_sha256": "61c9f745c6296a1050599a99a1ed985036411b591a11bd2a41bafe530ecb4f33",
+          "pdfium": "152.0.7947.0",
+          "pixel_format": "straight-alpha-srgb-rgba8",
+          "sha256": "e871292ec41aea3d358e3896fbed30421708e0ff1f677136a29f3d18c49c3685",
+          "width": 200
+        },
+        {
+          "adapter": "pdfium-render/0.9.4",
+          "byte_length": 96000,
+          "height": 120,
+          "layout": "top-left-row-major",
+          "library_sha256": "61c9f745c6296a1050599a99a1ed985036411b591a11bd2a41bafe530ecb4f33",
+          "pdfium": "152.0.7947.0",
+          "pixel_format": "straight-alpha-srgb-rgba8",
+          "sha256": "e871292ec41aea3d358e3896fbed30421708e0ff1f677136a29f3d18c49c3685",
+          "width": 200
+        }
+      ]
+    },
+    {
+      "id": "native-pdfjs",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/native.pdf",
+        "byte_length": 11023,
+        "sha256": "abbc64e2f341569d67d306eaaeea6f810ded8e8356c4f83841608c2b17fc5642"
+      },
+      "viewer_profile": "tests/conformance/viewer-profiles/canonical-pdf-pdfjs-v1.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/native-pdfjs.rgba",
+        "byte_length": 96000,
+        "sha256": "2f4f36ed90ef5ac440b6713a57ef7cb7b0d4fdc8ee7149fa9e00376912b71845"
+      },
+      "runs": [
+        {
+          "byte_length": 96000,
+          "height": 120,
+          "layout": "top-left-row-major",
+          "pdfjs": "6.2.108",
+          "pixel_format": "straight-alpha-srgb-rgba8",
+          "sha256": "2f4f36ed90ef5ac440b6713a57ef7cb7b0d4fdc8ee7149fa9e00376912b71845",
+          "width": 200
+        },
+        {
+          "byte_length": 96000,
+          "height": 120,
+          "layout": "top-left-row-major",
+          "pdfjs": "6.2.108",
+          "pixel_format": "straight-alpha-srgb-rgba8",
+          "sha256": "2f4f36ed90ef5ac440b6713a57ef7cb7b0d4fdc8ee7149fa9e00376912b71845",
+          "width": 200
+        }
+      ]
+    },
+    {
+      "id": "official-rust",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/official-rust.svg",
+        "byte_length": 7054,
+        "sha256": "5db42e1a2a43ed34e75a1eed13cbd5d4022f634aebd67312a387ea4126bbaab3"
+      },
+      "viewer_profile": "tests/conformance/viewer-profiles/canonical-svg-pure-rust-v1.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/official-rust.rgba",
+        "byte_length": 96000,
+        "sha256": "538f1d3a06da630ee3b47d9be4cea4cb0e869259b6950fee2376528b39c529e6"
+      },
+      "runs": [
+        {
+          "width": 200,
+          "height": 120
+        },
+        {
+          "width": 200,
+          "height": 120
+        }
+      ]
+    },
+    {
+      "id": "native-rust",
+      "input": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/native-rust.svg",
+        "byte_length": 15309,
+        "sha256": "edf5f0912e5647a7087f161c9f8f1868877b6b220264d159e413a0f465f021b1"
+      },
+      "viewer_profile": "tests/conformance/viewer-profiles/canonical-svg-pure-rust-v1.json",
+      "raster": {
+        "path": "tests/conformance/candidates/stage4-frames-text-assets-v31/viewer-evidence/native-rust.rgba",
+        "byte_length": 96000,
+        "sha256": "538f1d3a06da630ee3b47d9be4cea4cb0e869259b6950fee2376528b39c529e6"
+      },
+      "runs": [
+        {
+          "width": 200,
+          "height": 120
+        },
+        {
+          "width": 200,
+          "height": 120
+        }
+      ]
+    }
+  ]
+}

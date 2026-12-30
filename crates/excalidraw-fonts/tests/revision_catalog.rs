@@ -281,7 +281,7 @@ fn predecoded_excalifont_basic_latin_sfnt_is_checked_in_and_digest_verified() {
         .and_then(|cmap| cmap.best_subtable())
         .expect("output maps characters");
     assert!(cmap.map_codepoint('A').is_some());
-    assert_eq!(transformation.tool, "wuff 0.2.9");
+    assert_eq!(transformation.tool, "wuff 0.2.10");
     assert_eq!(
         transformation.invocation,
         "wuff::decompress_woff2(source_bytes)"
@@ -450,7 +450,7 @@ fn svg_font_subset_profile_classifies_each_table_once() {
         .collect::<String>();
     assert_eq!(
         digest,
-        "0b6ec496a92a1aa2d0fdcca9ab0ca57c7ff5f18300473da8e46755d67572fca4"
+        "998e683e546fcbd957d035ea5143b00d428e415dba3b418837793432fdba7bec"
     );
 }
 
@@ -524,7 +524,7 @@ fn svg_font_compatibility_artifacts_are_incorporated_into_revision_1() {
     );
     assert_eq!(
         profile["semanticDigest"],
-        "sha256:0b6ec496a92a1aa2d0fdcca9ab0ca57c7ff5f18300473da8e46755d67572fca4"
+        "sha256:998e683e546fcbd957d035ea5143b00d428e415dba3b418837793432fdba7bec"
     );
     let rules = profile["tableRules"]
         .as_array()

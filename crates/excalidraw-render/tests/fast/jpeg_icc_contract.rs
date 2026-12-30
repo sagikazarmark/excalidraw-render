@@ -439,8 +439,11 @@ fn check(row: &Value) {
     }
 }
 #[test]
-fn gray_precision_probe_discriminates_8bit_from_16bit() {
-    use moxcms::{ColorProfile, DataColorSpace, Layout, ToneReprCurve, TransformOptions};
+fn gray_precision_probe_discriminates_truncated_8bit_from_16bit() {
+    use moxcms::{
+        ColorProfile, DataColorSpace, Layout, ToneReprCurve, TransferCharacteristics,
+        TransformOptions,
+    };
     use zune_jpeg::zune_core::{
         bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions,
     };
@@ -471,17 +474,17 @@ fn gray_precision_probe_discriminates_8bit_from_16bit() {
         let target = ColorProfile::new_srgb();
         for depth in [8, 16] {
             let rgb = if depth == 8 {
-                let t = profile
-                    .create_transform_8bit(
-                        Layout::Gray,
-                        &target,
-                        Layout::Rgb,
-                        TransformOptions::default(),
-                    )
-                    .unwrap();
-                let mut output = vec![0_u8; samples.len() * 3];
-                t.transform(&samples, &mut output).unwrap();
-                output
+                // Reproduce #188's negative control explicitly. The current
+                // moxcms 8-bit path rounds instead of truncating the 4096
+                // gamma table entries and now passes the ramp comparison.
+                samples
+                    .iter()
+                    .flat_map(|&v| {
+                        let index = (f64::from(v) * 4095.0 / 255.0).round();
+                        let srgb = TransferCharacteristics::Srgb.gamma(index / 4095.0);
+                        [(srgb * 255.0) as u8; 3]
+                    })
+                    .collect::<Vec<_>>()
             } else {
                 let t = profile
                     .create_transform_16bit(

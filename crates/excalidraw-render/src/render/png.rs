@@ -1388,29 +1388,18 @@ impl PngPlan {
                             // guard; refuse a document whose painted extent would
                             // reach the range where its scan converter panics.
                             let root = tree.root();
-                            let stroke_bounds = root.abs_stroke_bounding_box();
-                            let layer_bounds = root.abs_layer_bounding_box();
                             let in_range = [
-                                (
-                                    stroke_bounds.left(),
-                                    stroke_bounds.top(),
-                                    stroke_bounds.right(),
-                                    stroke_bounds.bottom(),
-                                ),
-                                (
-                                    layer_bounds.left(),
-                                    layer_bounds.top(),
-                                    layer_bounds.right(),
-                                    layer_bounds.bottom(),
-                                ),
+                                root.abs_stroke_bounding_box(),
+                                root.abs_layer_bounding_box().map(|r| r.to_rect()),
                             ]
                             .into_iter()
-                            .all(|(left, top, right, bottom)| {
+                            .flatten()
+                            .all(|bounds| {
                                 guard::within_device_bounds(
-                                    left,
-                                    top,
-                                    right,
-                                    bottom,
+                                    bounds.left(),
+                                    bounds.top(),
+                                    bounds.right(),
+                                    bounds.bottom(),
                                     0.0,
                                     raster_transform,
                                 )

@@ -229,7 +229,7 @@ fn a_viewer_applies_the_dark_mode_svg_image_filters_to_the_reference_values() {
     ]);
     let svg = render(&scene, OutputFormat::Svg, ColorMode::Dark);
     let svg = std::str::from_utf8(&svg).expect("SVG is UTF-8");
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default())
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
         .expect("the dark-mode SVG parses, filters included");
     let mut pixmap = tiny_skia::Pixmap::new(80, 40).expect("pixmap allocates");
     resvg::render(
@@ -278,7 +278,7 @@ fn a_viewer_applies_the_saturate_step_of_the_dark_mode_raster_image_filter() {
         "{svg}"
     );
     assert!(!svg.contains("type=\"saturate\""), "{svg}");
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default())
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &usvg::Resolvers::default())
         .expect("the dark-mode SVG parses, filters included");
     let mut pixmap = tiny_skia::Pixmap::new(40, 40).expect("pixmap allocates");
     resvg::render(
